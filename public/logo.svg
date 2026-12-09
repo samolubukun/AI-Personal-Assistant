@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="miloBg" x1="12" y1="12" x2="116" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C5CFF" />
+      <stop offset="100%" stop-color="#4A2FD1" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="32" fill="url(#miloBg)" />
+  <path
+    d="M32 42C32 34.268 38.268 28 46 28H82C89.732 28 96 34.268 96 42V72C96 79.732 89.732 86 82 86H56L36 102V86H46C38.268 86 32 79.732 32 72V42Z"
+    fill="#FFFFFF"
+  />
+  <circle cx="52" cy="57" r="5.5" fill="#4A2FD1" />
+  <circle cx="76" cy="57" r="5.5" fill="#4A2FD1" />
+  <path
+    d="M55 68C57.5 71 60.5 72.5 64 72.5C67.5 72.5 70.5 71 73 68"
+    stroke="#00E599"
+    stroke-width="5"
+    stroke-linecap="round"
+  />
+</svg>
