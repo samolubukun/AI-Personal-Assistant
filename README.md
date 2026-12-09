@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="public/banner.jpg" alt="Milo AI banner" width="100%" />
-
 <img src="public/logo.svg" alt="Milo AI logo" width="128" height="128" />
 
 # Milo AI
