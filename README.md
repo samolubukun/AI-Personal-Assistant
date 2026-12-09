@@ -1,10 +1,14 @@
-![Milo AI logo](public/logo.svg)
+<div align="center">
+
+<img src="public/logo.svg" alt="Milo AI logo" width="72" height="72" />
 
 # Milo AI
 
 ### The open-source personal AI assistant you can text
 
 Message it on **Telegram** (and ready for **WhatsApp**, **Discord**, and **Slack**) and it searches the web, works inside a persistent Linux computer of its own, and sends files back to you.
+
+</div>
 
 ---
 
