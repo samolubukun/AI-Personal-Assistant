@@ -5,144 +5,671 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Milo AI: the personal AI assistant you can just text</title>
 <meta name="description" content="Milo AI is an open-source personal AI assistant. Message it on Telegram and it searches the web, works in its own Linux sandbox, signs and reads PDFs, and sends files back.">
-<meta name="theme-color" content="#e7e1ff">
+<meta name="theme-color" content="#ece8ff">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta property="og:title" content="Milo AI: the personal AI assistant you can just text">
+<meta property="og:description" content="Message Milo on Telegram. It searches the web, works inside a persistent Linux computer of its own, and sends the files back to your chat.">
+<meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<script>document.documentElement.classList.add('js');</script>
 <style>
-*,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#1b1740;background:#fff}
-a{color:inherit;text-decoration:none}
-a:focus-visible{outline:3px solid #5b3df5;outline-offset:3px}
-img,svg{max-width:100%}
-.card{background:#fff;border:1px solid #e6e1fb;border-radius:24px;padding:28px}
-.chip{position:absolute;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e6e1fb;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:700;box-shadow:0 12px 32px rgba(91,61,245,.14)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 26px;border-radius:999px;font-weight:700;font-size:15px}
-@media (max-width:980px){
-.chip{display:none}
-.grid3{grid-template-columns:1fr !important}
-.grid4{grid-template-columns:repeat(2,1fr) !important}
-.nav-links{display:none !important}
-h1{font-size:48px !important}
-h2{font-size:36px !important}
-}
-@media (max-width:600px){
-.grid4{grid-template-columns:1fr !important}
-h1{font-size:36px !important}
-h2{font-size:30px !important}
-section{padding-left:18px !important;padding-right:18px !important}
-section#top{padding-top:36px !important}
-section#features,section#uses,section#how,section#pricing,section#open{padding-top:60px !important}
-.card{padding:22px;border-radius:22px}
-.btn{width:100%}
-#top p{font-size:16px !important}
-#open > div:first-child{padding:40px 22px !important;border-radius:26px !important}
-#open h2{font-size:28px !important}
-}
+  :root{
+    --violet:#5b3df5; --violet-dark:#4a2fd1; --violet-soft:#ece8ff; --violet-pale:#f5f2ff;
+    --ink:#171335; --muted:#55507d; --faint:#7c78a3; --line:#e6e1fb; --line-strong:#d9d2fa;
+    --telegram:#229ed9; --telegram-ink:#04202e; --green:#0e9f6e;
+    --radius:24px; --radius-sm:16px;
+    --shadow-sm:0 2px 10px rgba(60,40,160,.06);
+    --shadow-md:0 12px 32px rgba(91,61,245,.12);
+    --shadow-lg:0 24px 60px rgba(74,47,209,.28);
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:96px;-webkit-text-size-adjust:100%}
+  body{
+    margin:0; font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    color:var(--ink); background:#fff; line-height:1.5;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  ::selection{background:var(--violet);color:#fff}
+  a{color:inherit;text-decoration:none}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--violet);outline-offset:3px;border-radius:6px}
+  img,svg{max-width:100%}
+  .wrap{max-width:1160px;margin:0 auto;padding-inline:24px}
+  .skip-link{position:absolute;left:16px;top:-64px;z-index:100;background:var(--ink);color:#fff;
+    padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;transition:top .2s var(--ease)}
+  .skip-link:focus{top:12px}
+
+  /* ---------- Header ---------- */
+  .site-header{position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid transparent;transition:border-color .25s var(--ease),box-shadow .25s var(--ease)}
+  .site-header.scrolled{border-bottom-color:var(--line);box-shadow:0 8px 30px rgba(60,40,160,.08)}
+  .header-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.01em;flex-shrink:0}
+  .brand img{border-radius:10px;display:block;width:36px;height:36px}
+  .nav-links{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:5px;font-size:14px;font-weight:600;box-shadow:var(--shadow-sm)}
+  .nav-links a{padding:9px 17px;border-radius:999px;color:var(--muted);transition:color .2s,background .2s}
+  .nav-links a:hover{color:var(--ink);background:var(--violet-pale)}
+  .nav-links a.active{color:var(--ink);background:var(--violet-soft)}
+  .header-cta{flex-shrink:0}
+  .menu-btn{display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;
+    cursor:pointer;align-items:center;justify-content:center;flex-direction:column;gap:5px}
+  .menu-btn span{display:block;width:18px;height:2px;border-radius:2px;background:var(--ink);transition:transform .25s var(--ease),opacity .2s}
+  .menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  .menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
+  .menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+  .mobile-menu{display:none;border-top:1px solid var(--line);background:#fff;padding:10px 24px 18px}
+  .mobile-menu a{display:block;padding:13px 4px;font-weight:700;font-size:16px;border-bottom:1px solid var(--violet-pale)}
+  .mobile-menu a:last-child{border-bottom:0}
+  .site-header.open .mobile-menu{display:block}
+
+  /* ---------- Buttons ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 27px;
+    border-radius:999px;font-weight:700;font-size:15px;line-height:1;cursor:pointer;border:1px solid transparent;
+    transition:transform .2s var(--ease),box-shadow .25s var(--ease),background .25s,border-color .25s}
+  .btn svg{flex-shrink:0}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(0)}
+  .btn-telegram{background:var(--telegram);color:var(--telegram-ink);box-shadow:0 10px 24px rgba(34,158,217,.35)}
+  .btn-telegram:hover{box-shadow:0 16px 32px rgba(34,158,217,.45)}
+  .btn-ghost{background:#fff;border-color:var(--line-strong);color:var(--ink);box-shadow:var(--shadow-sm)}
+  .btn-ghost:hover{border-color:var(--violet);box-shadow:var(--shadow-md)}
+  .btn-dark{background:var(--ink);color:#fff}
+  .btn-dark:hover{background:#241d5c;box-shadow:var(--shadow-md)}
+  .btn-white{background:#fff;color:var(--violet-dark);box-shadow:0 12px 28px rgba(0,0,0,.25)}
+  .btn-outline-light{background:transparent;border-color:#6f66b8;color:#fff}
+  .btn-outline-light:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+  .btn-sm{min-height:42px;padding:0 20px;font-size:14px}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;overflow:hidden;
+    background:linear-gradient(180deg,#e9e4ff 0%,#f4f1ff 46%,#fff 100%)}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(91,61,245,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(91,61,245,.07) 1px,transparent 1px);
+    background-size:56px 56px;
+    -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 75%);
+            mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 75%)}
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;
+    padding:72px 0 84px}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(14,159,110,.45)}70%{box-shadow:0 0 0 8px rgba(14,159,110,0)}100%{box-shadow:0 0 0 0 rgba(14,159,110,0)}}
+  h1{margin:0;font-size:clamp(40px,5.2vw,66px);line-height:1.05;letter-spacing:-.03em;font-weight:800}
+  h1 .grad{background:linear-gradient(92deg,var(--violet) 10%,#8b5cf6 55%,var(--telegram) 110%);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero-sub{margin:22px 0 0;max-width:540px;font-size:18px;line-height:1.65;color:var(--muted)}
+  .hero-sub strong{color:var(--ink)}
+  .hero-actions{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap}
+  .hero-note{margin-top:16px;font-size:13.5px;color:var(--faint);font-weight:600;display:flex;align-items:center;gap:8px}
+  .hero-note svg{color:var(--green);flex-shrink:0}
+  .hero-stats{margin-top:44px;display:flex;gap:0;border-top:1px solid rgba(91,61,245,.14);padding-top:24px;max-width:520px}
+  .hero-stats div{flex:1}
+  .hero-stats div+div{border-left:1px solid rgba(91,61,245,.14);padding-left:22px}
+  .hero-stats b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em}
+  .hero-stats span{font-size:13px;color:var(--muted);font-weight:600;line-height:1.35;display:block;margin-top:2px}
+
+  /* Phone mockup */
+  .phone-stage{position:relative;display:flex;justify-content:center}
+  .phone-glow{position:absolute;top:50%;left:50%;width:540px;height:540px;max-width:120%;transform:translate(-50%,-50%);
+    border-radius:50%;background:radial-gradient(circle,rgba(122,92,255,.5) 0%,rgba(122,92,255,0) 68%);pointer-events:none}
+  .phone-ring{position:absolute;top:50%;left:50%;width:480px;height:480px;max-width:115%;transform:translate(-50%,-50%);
+    border:1.5px dashed rgba(91,61,245,.3);border-radius:50%;pointer-events:none;animation:spin 70s linear infinite}
+  @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  .phone{position:relative;width:min(324px,88vw);border-radius:54px;background:#14122b;padding:11px;
+    box-shadow:0 34px 80px rgba(60,40,160,.38);animation:floaty 7s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-12px) rotate(-1deg)}}
+  .phone-screen{border-radius:43px;overflow:hidden;background:#dbe6f0;display:flex;flex-direction:column;text-align:left;min-height:560px}
+  .phone-notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:96px;height:24px;border-radius:0 0 16px 16px;background:#14122b;z-index:2}
+  .phone-head{background:#fff;padding:38px 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e3e8ee}
+  .phone-avatar{width:38px;height:38px;border-radius:50%;background:var(--violet);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .phone-head .name{font-weight:800;font-size:15px;line-height:1.2}
+  .phone-head .status{font-size:12px;color:#4f6a7d;display:flex;align-items:center;gap:5px}
+  .phone-head .status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .phone-head .dots{margin-left:auto;color:#9db4c4;font-weight:800;letter-spacing:2px;font-size:15px}
+  .phone-body{padding:16px 12px 12px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.5;flex:1}
+  .phone-input{margin:0 12px 12px;background:#fff;border-radius:999px;padding:11px 8px 11px 18px;display:flex;align-items:center;gap:8px;color:#8aa0b0;font-size:13px;box-shadow:var(--shadow-sm)}
+  .phone-input .send{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--violet);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+  /* Chat bubbles (reused in hero + examples) */
+  .msg-user{align-self:flex-end;max-width:85%;background:#cfeaff;color:#0f2a3a;padding:10px 14px;border-radius:18px 18px 4px 18px}
+  .msg-bot{align-self:flex-start;max-width:88%;background:#fff;color:var(--ink);padding:10px 14px;border-radius:18px 18px 18px 4px;box-shadow:var(--shadow-sm)}
+  .file-chip{margin-top:8px;display:flex;align-items:center;gap:10px;background:#e3f4ff;border-radius:12px;padding:8px 10px}
+  .file-chip.violet{background:#f1eefe}
+  .file-chip .fic{width:32px;height:32px;border-radius:9px;background:var(--violet);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .file-chip .fname{font-weight:700;font-size:12.5px;line-height:1.25}
+  .file-chip .fmeta{font-size:11px;color:#55527a}
+  .typing{display:inline-flex;gap:4px;align-items:center;padding:13px 16px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:#9a94c7;animation:typing 1.35s infinite}
+  .typing i:nth-child(2){animation-delay:.18s}
+  .typing i:nth-child(3){animation-delay:.36s}
+  @keyframes typing{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+
+  .chip3{position:absolute;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.96);border:1px solid var(--line);
+    border-radius:999px;padding:11px 17px;font-size:14px;font-weight:700;box-shadow:var(--shadow-md);z-index:3;white-space:nowrap}
+  .chip3 svg{color:var(--violet)}
+  .chip3.c1{left:-8px;top:86px;animation:floaty 6s ease-in-out infinite}
+  .chip3.c2{right:-14px;top:230px;animation:floaty 7.5s ease-in-out .8s infinite}
+  .chip3.c3{left:2px;bottom:110px;animation:floaty 6.8s ease-in-out 1.6s infinite}
+
+  /* Channels strip */
+  .channels{border-block:1px solid var(--line);background:#fff}
+  .channels-in{display:flex;align-items:center;gap:20px;padding:20px 0;flex-wrap:wrap}
+  .channels-label{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+  .channel-pills{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+  .channel{display:inline-flex;align-items:center;gap:8px;background:var(--violet-pale);border:1px solid var(--line);
+    border-radius:999px;padding:8px 17px;font-size:14px;font-weight:700}
+  .channel .cdot{width:8px;height:8px;border-radius:50%;background:#b9b3d9}
+  .channel.live{background:#e9f9f2;border-color:#bfe9d6;color:#065f46}
+  .channel.live .cdot{background:var(--green);animation:pulse 2.2s infinite}
+
+  /* ---------- Sections ---------- */
+  section.block{padding:96px 0 0}
+  .eyebrow{font-size:13px;font-weight:800;color:var(--violet-dark);letter-spacing:.1em;text-transform:uppercase;
+    display:inline-flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:var(--violet)}
+  .sec-head{text-align:center;max-width:680px;margin:0 auto}
+  .sec-head h2{margin:14px 0 0;font-size:clamp(30px,4vw,44px);letter-spacing:-.02em;line-height:1.12;font-weight:800}
+  .sec-head p{margin:16px auto 0;color:var(--muted);font-size:16.5px;line-height:1.65}
+  .grid3{margin-top:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .grid4{margin-top:48px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:30px;box-shadow:var(--shadow-sm);
+    transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s}
+  .card:hover{transform:translateY(-5px);box-shadow:var(--shadow-md);border-color:var(--line-strong)}
+  .icon-tile{width:50px;height:50px;border-radius:15px;background:linear-gradient(135deg,var(--violet-soft),#ddd2ff);
+    display:flex;align-items:center;justify-content:center;color:var(--violet-dark)}
+  .card h3{margin:20px 0 8px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+  .card p{margin:0;color:var(--muted);line-height:1.65;font-size:15px}
+  .card .tag{display:inline-block;margin-top:18px;background:var(--violet-pale);border:1px solid var(--line);
+    color:var(--violet-dark);border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:700}
+
+  /* Examples */
+  .example-card{padding:26px;display:flex;flex-direction:column}
+  .example-card:hover{transform:translateY(-5px)}
+  .chat-demo{margin-top:20px;background:#dbe6f0;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;
+    font-size:13px;line-height:1.5;text-align:left;flex:1}
+
+  /* How it works */
+  .step-card{position:relative}
+  .step-num{font-size:15px;font-weight:800;color:var(--violet-dark);display:inline-flex;align-items:center;justify-content:center;
+    width:42px;height:42px;border-radius:50%;background:var(--violet-soft);border:1px solid var(--line-strong)}
+  .step-card h3{font-size:18px;margin-top:16px}
+  .steps{position:relative}
+  .steps::before{content:"";position:absolute;top:51px;left:12%;right:12%;border-top:2px dashed var(--line-strong);z-index:0}
+  .steps .card{position:relative;z-index:1}
+
+  /* Pricing */
+  .price-card{display:flex;flex-direction:column}
+  .price-card .plan{font-weight:800;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .price-card .amount{margin-top:14px;font-size:50px;font-weight:800;letter-spacing:-.035em;line-height:1}
+  .price-card .amount small{font-size:16px;font-weight:600;color:var(--faint);letter-spacing:0}
+  .price-card .credits{color:var(--muted);margin-top:8px;font-size:15px;font-weight:600}
+  .price-card .per{color:var(--faint);font-size:13px;margin-top:2px}
+  .price-card .btn{margin-top:26px;width:100%}
+  .price-card.popular{background:linear-gradient(165deg,#5b3df5,#3d25b4);color:#fff;border:none;
+    box-shadow:var(--shadow-lg);transform:scale(1.03)}
+  .price-card.popular:hover{transform:scale(1.03) translateY(-5px)}
+  .price-card.popular .plan{color:#cfc4ff}
+  .price-card.popular .credits{color:#e6e0ff}
+  .price-card.popular .per{color:#b9aef5}
+  .popular-badge{background:#fff;color:var(--violet-dark);border-radius:999px;padding:5px 13px;font-size:12px;font-weight:800}
+  .price-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .credit-box{margin-top:20px}
+  .credit-box h3{margin:0;font-size:18px}
+  .credit-box p{margin-top:6px}
+  .credit-row{margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .credit-item{background:var(--violet-pale);border:1px solid var(--line);border-radius:var(--radius-sm);padding:18px}
+  .credit-item .what{font-weight:700;font-size:15px}
+  .credit-item .cost{color:var(--violet-dark);font-weight:800;margin-top:5px;font-size:15px}
+
+  /* CTA */
+  .cta-panel{position:relative;overflow:hidden;background:linear-gradient(160deg,#221a5e,#171335 60%);
+    color:#fff;border-radius:36px;padding:64px 40px;text-align:center;box-shadow:0 30px 80px rgba(30,20,90,.4)}
+  .cta-panel::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+    background-size:52px 52px;
+    -webkit-mask-image:radial-gradient(ellipse 75% 90% at 50% 50%,transparent 40%,#000 100%);
+            mask-image:radial-gradient(ellipse 75% 90% at 50% 50%,transparent 40%,#000 100%)}
+  .cta-glow{position:absolute;width:520px;height:520px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(122,92,255,.45) 0%,rgba(122,92,255,0) 68%)}
+  .cta-glow.g1{top:-280px;left:-120px}
+  .cta-glow.g2{bottom:-320px;right:-120px}
+  .cta-panel>:not(.cta-glow){position:relative}
+  .cta-panel h2{margin:0 auto;max-width:640px;font-size:clamp(30px,4vw,42px);letter-spacing:-.02em;line-height:1.15;font-weight:800}
+  .cta-panel p{margin:18px auto 0;max-width:580px;color:#d5cff8;line-height:1.65;font-size:16.5px}
+  .cta-actions{margin-top:32px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .cta-note{margin-top:22px;font-size:13px;color:#9d94d8;font-weight:600}
+
+  /* Footer */
+  footer.site-footer{margin-top:88px;border-top:1px solid var(--line);background:var(--violet-pale)}
+  .footer-in{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px;padding:30px 0}
+  .footer-in .built{font-size:14px;color:var(--muted)}
+  .footer-nav{display:flex;gap:22px;font-size:14px;font-weight:600;color:var(--muted)}
+  .footer-nav a:hover{color:var(--violet-dark)}
+
+  /* Reveal on scroll */
+  .js .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+  .js .reveal.in{opacity:1;transform:none}
+  .d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1020px){
+    .hero-grid{grid-template-columns:1fr;text-align:center;padding:56px 0 72px;gap:64px}
+    .hero-sub{margin-inline:auto}
+    .hero-actions,.hero-note{justify-content:center}
+    .hero-stats{margin-inline:auto;text-align:left}
+    .grid4{grid-template-columns:repeat(2,1fr)}
+    .steps::before{display:none}
+    .chip3{display:none}
+  }
+  @media (max-width:860px){
+    .nav-links,.header-cta{display:none}
+    .menu-btn{display:flex}
+    .grid3{grid-template-columns:1fr}
+    .credit-row{grid-template-columns:1fr}
+    section.block{padding-top:72px}
+    .price-card.popular{transform:none}
+    .price-card.popular:hover{transform:translateY(-5px)}
+  }
+  @media (max-width:560px){
+    .wrap{padding-inline:18px}
+    .grid4{grid-template-columns:1fr}
+    .hero-actions .btn{flex:1 1 100%}
+    .hero-stats b{font-size:20px}
+    .hero-stats div+div{padding-left:14px}
+    .card{padding:24px}
+    .cta-panel{padding:52px 24px;border-radius:28px}
+    .channels-label{margin:0 auto}
+    .channel-pills{margin:0 auto;justify-content:center}
+    .footer-in{justify-content:center;text-align:center}
+    .phone-screen{min-height:520px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+    .reveal{opacity:1;transform:none}
+  }
 </style>
 </head>
 <body>
-<div style="background:linear-gradient(180deg,#e7e1ff 0%,#f4f1ff 38%,#ffffff 70%);min-height:100%">
+<a class="skip-link" href="#main">Skip to content</a>
 
-<div style="max-width:1160px;margin:0 auto;padding:18px 16px 0;display:flex;align-items:center;justify-content:space-between;gap:12px">
-<a href="#top" style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;white-space:nowrap;flex-shrink:0">
-<img src="/logo.svg" alt="Milo AI" width="36" height="36" style="border-radius:10px;display:block" />Milo AI</a>
-<nav class="nav-links" style="display:flex;gap:6px;background:#fff;border:1px solid #e6e1fb;border-radius:999px;padding:6px;font-size:14px;font-weight:600">
-<a href="#features" style="padding:10px 18px;border-radius:999px;background:#ece8ff">Features</a>
-<a href="#how" style="padding:10px 18px">How it works</a>
-<a href="#pricing" style="padding:10px 18px">Pricing</a>
-<a href="#open" style="padding:10px 18px">GitHub</a>
-</nav>
-</div>
+<header class="site-header" id="siteHeader">
+  <div class="wrap header-in">
+    <a href="#top" class="brand" aria-label="Milo AI — back to top">
+      <img src="logo.svg" alt="" width="36" height="36">Milo AI
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#features" data-spy="features">Features</a>
+      <a href="#uses" data-spy="uses">Examples</a>
+      <a href="#how" data-spy="how">How it works</a>
+      <a href="#pricing" data-spy="pricing">Pricing</a>
+      <a href="#open" data-spy="open">GitHub</a>
+    </nav>
+    <a href="#open" class="btn btn-telegram btn-sm header-cta">Open in Telegram</a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile">
+    <a href="#features">Features</a>
+    <a href="#uses">Examples</a>
+    <a href="#how">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#open">GitHub</a>
+    <a href="#open">Open in Telegram</a>
+  </nav>
+</header>
 
-<section id="top" style="max-width:1160px;margin:0 auto;padding:56px 24px 0;text-align:center">
-<h1 style="margin:0 auto;max-width:820px;font-size:68px;line-height:1.04;letter-spacing:-.03em;font-weight:800">The personal AI assistant you can just text</h1>
-<p style="margin:22px auto 0;max-width:620px;font-size:18px;line-height:1.6;color:#4d4a72">Message Milo on Telegram. It searches the web, works inside a persistent Linux computer of its own, and sends the files back to your chat.</p>
-<div style="margin-top:30px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-<a href="#open" class="btn" style="background:#229ed9;color:#04202e">
-<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l5.5 2L10 19l3-4 5 4z" fill="none" stroke="#04202e" stroke-width="2" stroke-linejoin="round"/></svg>Open in Telegram</a>
-<a href="#open" class="btn" style="background:#fff;border:1px solid #d9d2fa">Star on GitHub</a>
-</div>
+<main id="main">
+  <!-- Hero -->
+  <div class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>The personal AI assistant you can <span class="grad">just text</span></h1>
+        <p class="hero-sub">Message Milo on <strong>Telegram</strong>. It searches the web, works inside a persistent Linux computer of its own, and sends the files back to your chat.</p>
+        <div class="hero-actions">
+          <a href="#open" class="btn btn-telegram">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l5.5 2L10 19l3-4 5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            Open in Telegram
+          </a>
+          <a href="#open" class="btn btn-ghost">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            Star on GitHub
+          </a>
+        </div>
+        <p class="hero-note">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          No card needed to start — link your account and your first 100 credits are on us.
+        </p>
+        <div class="hero-stats" aria-label="Highlights">
+          <div><b>100</b><span>free credits on signup</span></div>
+          <div><b>30 min</b><span>for long background tasks</span></div>
+          <div><b>40 steps</b><span>per task, with retries</span></div>
+        </div>
+      </div>
 
-<div style="position:relative;max-width:900px;margin:48px auto 0;height:560px;overflow:hidden">
-<div style="position:absolute;left:50%;top:40px;width:520px;height:520px;margin-left:-260px;border-radius:50%;background:radial-gradient(circle,#b7a6ff 0%,rgba(183,166,255,0) 68%)"></div>
+      <div class="phone-stage" aria-hidden="true">
+        <div class="phone-glow"></div>
+        <div class="phone-ring"></div>
+        <div class="chip3 c1">
+          <svg width="19" height="19" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Live web search
+        </div>
+        <div class="chip3 c2">
+          <svg width="19" height="19" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 10 3 2-3 2M12 15h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Runs code
+        </div>
+        <div class="chip3 c3">
+          <svg width="19" height="19" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          Signs your PDFs
+        </div>
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="phone-head">
+              <div class="phone-avatar">
+                <svg width="20" height="20" viewBox="0 0 34 34"><path d="M8 24V11l9 8 9-8v13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <div class="name">Milo</div>
+                <div class="status">bot · online</div>
+              </div>
+              <span class="dots">···</span>
+            </div>
+            <div class="phone-body">
+              <div class="msg-user">Sign this on the last page and date it
+                <div class="file-chip">
+                  <span class="fic"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span>
+                  <span><span class="fname">vendor-contract.pdf</span><br><span class="fmeta">2.1 MB</span></span>
+                </div>
+              </div>
+              <div class="msg-bot">Signed and dated on page 18. Signed copy attached.
+                <div class="file-chip violet">
+                  <span class="fic"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span>
+                  <span><span class="fname">vendor-contract-signed.pdf</span><br><span class="fmeta">2.1 MB</span></span>
+                </div>
+              </div>
+              <div class="msg-user">Thanks. What changed in the latest data rules?</div>
+              <div class="msg-bot typing" aria-label="Milo is typing"><i></i><i></i><i></i></div>
+            </div>
+            <div class="phone-input">Message Milo…
+              <span class="send"><svg width="15" height="15" viewBox="0 0 24 24"><path d="M21 4 3 11l5.5 2L10 19l3-4 5 4z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<div class="chip" style="left:10px;top:130px">
-<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="#5b3df5" stroke-width="2"/><path d="m20 20-4-4" stroke="#5b3df5" stroke-width="2" stroke-linecap="round"/></svg>Live web search</div>
-<div class="chip" style="right:10px;top:210px">
-<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="#5b3df5" stroke-width="2"/><path d="m7 10 3 2-3 2M12 15h5" fill="none" stroke="#5b3df5" stroke-width="2" stroke-linecap="round"/></svg>Runs code</div>
-<div class="chip" style="left:40px;top:340px">
-<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#5b3df5" stroke-width="2" stroke-linejoin="round"/></svg>Signs your PDFs</div>
+  <!-- Channels -->
+  <div class="channels">
+    <div class="wrap channels-in reveal">
+      <span class="channels-label">Ready where you already chat</span>
+      <div class="channel-pills">
+        <span class="channel live"><span class="cdot" aria-hidden="true"></span>Telegram · live</span>
+        <span class="channel"><span class="cdot" aria-hidden="true"></span>WhatsApp · ready</span>
+        <span class="channel"><span class="cdot" aria-hidden="true"></span>Discord · ready</span>
+        <span class="channel"><span class="cdot" aria-hidden="true"></span>Slack · ready</span>
+      </div>
+    </div>
+  </div>
 
-<div style="position:absolute;left:50%;top:0;margin-left:-160px;width:320px;height:660px;box-sizing:border-box;padding:10px;border-radius:52px;background:#14122b;box-shadow:0 30px 80px rgba(60,40,160,.35)">
-<div style="height:100%;border-radius:42px;overflow:hidden;background:#dbe6f0;display:flex;flex-direction:column;text-align:left">
-<div style="background:#fff;padding:34px 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e3e8ee">
-<div style="width:38px;height:38px;border-radius:50%;background:#5b3df5;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 34 34" aria-hidden="true"><path d="M8 24V11l9 8 9-8v13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<div><div style="font-weight:800;font-size:15px">Milo</div><div style="font-size:12px;color:#4f6a7d">bot · online</div></div>
-</div>
-<div style="padding:16px 12px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.45"><div style="align-self:flex-end;max-width:84%;background:#cfeaff;color:#0f2a3a;padding:10px 14px;border-radius:18px 18px 4px 18px">Sign this on the last page and date it<div style="margin-top:8px;display:flex;align-items:center;gap:10px;background:#e3f4ff;border-radius:12px;padding:8px 10px"><div style="width:32px;height:32px;border-radius:9px;background:#5b3df5;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div><div><div style="font-weight:700;font-size:12.5px">vendor-contract.pdf</div><div style="font-size:11px;color:#55527a">2.1 MB</div></div></div></div><div style="align-self:flex-start;max-width:86%;background:#fff;color:#1b1740;padding:10px 14px;border-radius:18px 18px 18px 4px">Signed and dated on page 18. Signed copy attached.<div style="margin-top:8px;display:flex;align-items:center;gap:10px;background:#f1eefe;border-radius:12px;padding:8px 10px"><div style="width:32px;height:32px;border-radius:9px;background:#5b3df5;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div><div><div style="font-weight:700;font-size:12.5px">vendor-contract-signed.pdf</div><div style="font-size:11px;color:#55527a">2.1 MB</div></div></div></div><div style="align-self:flex-end;max-width:84%;background:#cfeaff;color:#0f2a3a;padding:10px 14px;border-radius:18px 18px 4px 18px">Thanks. What changed in the latest data rules?</div><div style="align-self:flex-start;background:#fff;color:#55527a;padding:10px 16px;border-radius:18px 18px 18px 4px;letter-spacing:3px;font-weight:800">...</div></div>
-</div>
-</div>
-<div style="position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,rgba(255,255,255,0),#fff)"></div>
-</div>
-</section>
+  <!-- Features -->
+  <section class="block" id="features">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Key advantages</span>
+        <h2>An assistant with its own computer</h2>
+        <p>Not just a chatbot — Milo has tools, memory of its workspace, and time to finish real work for you.</p>
+      </div>
+      <div class="grid3">
+        <article class="card reveal">
+          <div class="icon-tile"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <h3>Live web research</h3>
+          <p>Real-time search, page reading and structured extraction through Firecrawl — answers from today's web, not stale training data.</p>
+          <span class="tag">Firecrawl</span>
+        </article>
+        <article class="card reveal d1">
+          <div class="icon-tile"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 10 3 2-3 2M12 15h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <h3>A Linux sandbox per user</h3>
+          <p>A persistent Daytona cloud computer with a shell and file storage, always yours — your files stay put between chats.</p>
+          <span class="tag">Daytona Linux</span>
+        </article>
+        <article class="card reveal d2">
+          <div class="icon-tile"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>Durable long tasks</h3>
+          <p>Turns run up to 30 minutes and 40 steps as background jobs with automatic retries — close the chat, Milo keeps working.</p>
+          <span class="tag">Trigger.dev jobs</span>
+        </article>
+      </div>
+    </div>
+  </section>
 
-<section id="features" style="max-width:1160px;margin:0 auto;padding:72px 24px 0;text-align:center">
-<div style="font-size:13px;font-weight:800;color:#4a2fd1;letter-spacing:.08em">KEY ADVANTAGES</div>
-<h2 style="margin:12px 0 0;font-size:44px;letter-spacing:-.02em;line-height:1.1">An assistant with its own computer</h2>
-<div class="grid3" style="margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:left">
-<div class="card"><div style="width:48px;height:48px;border-radius:14px;background:#ece8ff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="#5b3df5" stroke-width="2"/><path d="m20 20-4-4" stroke="#5b3df5" stroke-width="2" stroke-linecap="round"/></svg></div>
-<h3 style="margin:20px 0 8px;font-size:21px">Live web research</h3><p style="margin:0;color:#4d4a72;line-height:1.6;font-size:15px">Real-time search, page reading and structured extraction through Firecrawl.</p></div>
-<div class="card"><div style="width:48px;height:48px;border-radius:14px;background:#ece8ff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="#5b3df5" stroke-width="2"/><path d="m7 10 3 2-3 2M12 15h5" fill="none" stroke="#5b3df5" stroke-width="2" stroke-linecap="round"/></svg></div>
-<h3 style="margin:20px 0 8px;font-size:21px">A Linux sandbox per user</h3><p style="margin:0;color:#4d4a72;line-height:1.6;font-size:15px">A persistent Daytona cloud computer with a shell and file storage, always yours.</p></div>
-<div class="card"><div style="width:48px;height:48px;border-radius:14px;background:#ece8ff;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="#5b3df5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<h3 style="margin:20px 0 8px;font-size:21px">Durable long tasks</h3><p style="margin:0;color:#4d4a72;line-height:1.6;font-size:15px">Turns run up to 30 minutes and 40 steps as background jobs with automatic retries.</p></div>
-</div>
-<div style="margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:14px;font-weight:700">
-<span style="background:#229ed9;color:#04202e;border-radius:999px;padding:10px 20px">Telegram · live</span>
-<span style="background:#fff;border:1px solid #e6e1fb;border-radius:999px;padding:10px 20px">WhatsApp · ready</span>
-<span style="background:#fff;border:1px solid #e6e1fb;border-radius:999px;padding:10px 20px">Discord · ready</span>
-<span style="background:#fff;border:1px solid #e6e1fb;border-radius:999px;padding:10px 20px">Slack · ready</span>
-</div>
-</section>
+  <!-- Examples -->
+  <section class="block" id="uses">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">What you can ask</span>
+        <h2>Real work, done from a chat</h2>
+        <p>No dashboards to learn. If you can text it, Milo can probably do it — and hand you the file when it's done.</p>
+      </div>
+      <div class="grid3">
+        <article class="card example-card reveal">
+          <h3>Sign a document</h3>
+          <p>Send a PDF and say where to sign. Milo adds your saved signature and date, then returns the signed copy.</p>
+          <div class="chat-demo" aria-hidden="true">
+            <div class="msg-user">Sign on the last page and date it
+              <div class="file-chip">
+                <span class="fic"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span>
+                <span><span class="fname">vendor-contract.pdf</span><br><span class="fmeta">2.1 MB</span></span>
+              </div>
+            </div>
+            <div class="msg-bot">Signed and dated on page 18. Signed copy attached.
+              <div class="file-chip violet">
+                <span class="fic"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span>
+                <span><span class="fname">vendor-contract-signed.pdf</span><br><span class="fmeta">2.1 MB</span></span>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card example-card reveal d1">
+          <h3>Get the latest info</h3>
+          <p>Ask about anything current. Milo searches live pages and reads them, not stale training data.</p>
+          <div class="chat-demo" aria-hidden="true">
+            <div class="msg-user">What changed in Nigeria fuel pricing this week?</div>
+            <div class="msg-bot">Checked 6 live sources. Short summary with links below.</div>
+          </div>
+        </article>
+        <article class="card example-card reveal d2">
+          <h3>Run code in its sandbox</h3>
+          <p>Milo has a Linux computer. It installs tools, runs scripts and returns the output.</p>
+          <div class="chat-demo" aria-hidden="true">
+            <div class="msg-user">Plot my sales by month
+              <div class="file-chip">
+                <span class="fic"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span>
+                <span><span class="fname">sales.csv</span><br><span class="fmeta">48 KB</span></span>
+              </div>
+            </div>
+            <div class="msg-bot">Ran it in my sandbox. Chart attached.
+              <div class="file-chip violet">
+                <span class="fic"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span>
+                <span><span class="fname">sales-by-month.png</span><br><span class="fmeta">92 KB</span></span>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
 
-<section id="uses" style="max-width:1160px;margin:0 auto;padding:88px 24px 0;text-align:center"><div style="font-size:13px;font-weight:800;color:#4a2fd1;letter-spacing:.08em">WHAT YOU CAN ASK</div><h2 style="margin:12px 0 0;font-size:44px;letter-spacing:-.02em;line-height:1.1">Real work, done from a chat</h2><div class="grid3" style="margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:left"><div class="card" style="padding:24px"><h3 style="margin:0 0 8px;font-size:21px">Sign a document</h3><p style="margin:0 0 18px;color:#4d4a72;line-height:1.6;font-size:15px">Send a PDF and say where to sign. Milo adds your saved signature and date, then returns the signed copy.</p><div style="background:#dbe6f0;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.45;text-align:left"><div style="align-self:flex-end;max-width:84%;background:#cfeaff;color:#0f2a3a;padding:10px 14px;border-radius:18px 18px 4px 18px">Sign on the last page and date it<div style="margin-top:8px;display:flex;align-items:center;gap:10px;background:#e3f4ff;border-radius:12px;padding:8px 10px"><div style="width:32px;height:32px;border-radius:9px;background:#5b3df5;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div><div><div style="font-weight:700;font-size:12.5px">vendor-contract.pdf</div><div style="font-size:11px;color:#55527a">2.1 MB</div></div></div></div><div style="align-self:flex-start;max-width:86%;background:#fff;color:#1b1740;padding:10px 14px;border-radius:18px 18px 18px 4px">Signed and dated on page 18. Signed copy attached.<div style="margin-top:8px;display:flex;align-items:center;gap:10px;background:#f1eefe;border-radius:12px;padding:8px 10px"><div style="width:32px;height:32px;border-radius:9px;background:#5b3df5;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div><div><div style="font-weight:700;font-size:12.5px">vendor-contract-signed.pdf</div><div style="font-size:11px;color:#55527a">2.1 MB</div></div></div></div></div></div><div class="card" style="padding:24px"><h3 style="margin:0 0 8px;font-size:21px">Get the latest info</h3><p style="margin:0 0 18px;color:#4d4a72;line-height:1.6;font-size:15px">Ask about anything current. Milo searches live pages and reads them, not stale training data.</p><div style="background:#dbe6f0;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.45;text-align:left"><div style="align-self:flex-end;max-width:84%;background:#cfeaff;color:#0f2a3a;padding:10px 14px;border-radius:18px 18px 4px 18px">What changed in Nigeria fuel pricing this week?</div><div style="align-self:flex-start;max-width:86%;background:#fff;color:#1b1740;padding:10px 14px;border-radius:18px 18px 18px 4px">Checked 6 live sources. Short summary with links below.</div></div></div><div class="card" style="padding:24px"><h3 style="margin:0 0 8px;font-size:21px">Run code in its sandbox</h3><p style="margin:0 0 18px;color:#4d4a72;line-height:1.6;font-size:15px">Milo has a Linux computer. It installs tools, runs scripts and returns the output.</p><div style="background:#dbe6f0;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.45;text-align:left"><div style="align-self:flex-end;max-width:84%;background:#cfeaff;color:#0f2a3a;padding:10px 14px;border-radius:18px 18px 4px 18px">Plot my sales by month<div style="margin-top:8px;display:flex;align-items:center;gap:10px;background:#e3f4ff;border-radius:12px;padding:8px 10px"><div style="width:32px;height:32px;border-radius:9px;background:#5b3df5;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div><div><div style="font-weight:700;font-size:12.5px">sales.csv</div><div style="font-size:11px;color:#55527a">48 KB</div></div></div></div><div style="align-self:flex-start;max-width:86%;background:#fff;color:#1b1740;padding:10px 14px;border-radius:18px 18px 18px 4px">Ran it in my sandbox. Chart attached.<div style="margin-top:8px;display:flex;align-items:center;gap:10px;background:#f1eefe;border-radius:12px;padding:8px 10px"><div style="width:32px;height:32px;border-radius:9px;background:#5b3df5;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></div><div><div style="font-weight:700;font-size:12.5px">sales-by-month.png</div><div style="font-size:11px;color:#55527a">92 KB</div></div></div></div></div></div></div></section>
+  <!-- How it works -->
+  <section class="block" id="how">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">How it works</span>
+        <h2>From first message to finished file</h2>
+      </div>
+      <div class="grid4 steps">
+        <article class="card step-card reveal">
+          <span class="step-num">01</span>
+          <h3>Link your account</h3>
+          <p>Say hi on Telegram, sign in once, and get 100 free credits.</p>
+        </article>
+        <article class="card step-card reveal d1">
+          <span class="step-num">02</span>
+          <h3>Text a task</h3>
+          <p>Ask in plain language, like you would a teammate.</p>
+        </article>
+        <article class="card step-card reveal d2">
+          <span class="step-num">03</span>
+          <h3>Milo gets to work</h3>
+          <p>It searches, runs code and builds files in its sandbox.</p>
+        </article>
+        <article class="card step-card reveal d3">
+          <span class="step-num">04</span>
+          <h3>Get it in chat</h3>
+          <p>The reply and any files land right in your conversation.</p>
+        </article>
+      </div>
+    </div>
+  </section>
 
-<section id="how" style="max-width:1160px;margin:0 auto;padding:88px 24px 0;text-align:center">
-<div style="font-size:13px;font-weight:800;color:#4a2fd1;letter-spacing:.08em">HOW IT WORKS</div>
-<h2 style="margin:12px 0 0;font-size:44px;letter-spacing:-.02em;line-height:1.1">From first message to finished file</h2>
-<div class="grid4" style="margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:left">
-<div class="card"><div style="font-weight:800;font-size:15px;color:#4a2fd1">01</div><h3 style="margin:14px 0 8px;font-size:19px">Link your account</h3><p style="margin:0;color:#4d4a72;line-height:1.6;font-size:15px">Say hi on Telegram, sign in once, and get 100 free credits.</p></div>
-<div class="card"><div style="font-weight:800;font-size:15px;color:#4a2fd1">02</div><h3 style="margin:14px 0 8px;font-size:19px">Text a task</h3><p style="margin:0;color:#4d4a72;line-height:1.6;font-size:15px">Ask in plain language, like you would a teammate.</p></div>
-<div class="card"><div style="font-weight:800;font-size:15px;color:#4a2fd1">03</div><h3 style="margin:14px 0 8px;font-size:19px">Milo gets to work</h3><p style="margin:0;color:#4d4a72;line-height:1.6;font-size:15px">It searches, runs code and builds files in its sandbox.</p></div>
-<div class="card"><div style="font-weight:800;font-size:15px;color:#4a2fd1">04</div><h3 style="margin:14px 0 8px;font-size:19px">Get it in chat</h3><p style="margin:0;color:#4d4a72;line-height:1.6;font-size:15px">The reply and any files land right in your conversation.</p></div>
-</div>
-</section>
+  <!-- Pricing -->
+  <section class="block" id="pricing">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow">Pricing</span>
+        <h2>Pay only for what you use</h2>
+        <p>Every new account starts with 100 free credits. Top up with Stripe or Paystack.</p>
+      </div>
+      <div class="grid3">
+        <article class="card price-card reveal">
+          <div class="plan">Starter</div>
+          <div class="amount">$5</div>
+          <div class="credits">500 credits</div>
+          <div class="per">≈ $0.010 per credit</div>
+          <a href="#open" class="btn btn-dark">Choose Starter</a>
+        </article>
+        <article class="card price-card popular reveal d1">
+          <div class="price-top"><span class="plan">Pro</span><span class="popular-badge">Most popular</span></div>
+          <div class="amount">$15</div>
+          <div class="credits">2,000 credits</div>
+          <div class="per">≈ $0.0075 per credit</div>
+          <a href="#open" class="btn btn-white">Choose Pro</a>
+        </article>
+        <article class="card price-card reveal d2">
+          <div class="plan">Scale</div>
+          <div class="amount">$50</div>
+          <div class="credits">10,000 credits</div>
+          <div class="per">≈ $0.005 per credit</div>
+          <a href="#open" class="btn btn-dark">Choose Scale</a>
+        </article>
+      </div>
+      <div class="card credit-box reveal">
+        <h3>What a credit buys</h3>
+        <p>Credits come off per agent turn — 1 credit per message — so simple asks cost little.</p>
+        <div class="credit-row">
+          <div class="credit-item"><div class="what">Summarize a PDF</div><div class="cost">1 credit</div></div>
+          <div class="credit-item"><div class="what">Research a topic live</div><div class="cost">1 credit</div></div>
+          <div class="credit-item"><div class="what">Run code and return a file</div><div class="cost">1 credit</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-<section id="pricing" style="max-width:1160px;margin:0 auto;padding:88px 24px 0;text-align:center">
-<div style="font-size:13px;font-weight:800;color:#4a2fd1;letter-spacing:.08em">PRICING</div>
-<h2 style="margin:12px 0 0;font-size:44px;letter-spacing:-.02em;line-height:1.1">Pay only for what you use</h2>
-<p style="margin:14px auto 0;color:#4d4a72;font-size:16px">Every new account starts with 100 free credits. Top up with Stripe or Paystack.</p>
-<div class="grid3" style="margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:left;align-items:stretch">
-<div class="card" style="display:flex;flex-direction:column"><div style="font-weight:700">Starter</div><div style="margin-top:12px;font-size:48px;font-weight:800;letter-spacing:-.03em">$5</div><div style="color:#4d4a72;margin-top:4px">500 credits</div><a href="#open" class="btn" style="margin-top:28px;background:#1b1740;color:#fff">Choose Starter</a></div>
-<div style="background:#4a2fd1;color:#fff;border-radius:24px;padding:28px;box-sizing:border-box;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(74,47,209,.35)"><div style="font-weight:700;display:flex;justify-content:space-between;align-items:center">Pro <span style="background:#fff;color:#4a2fd1;border-radius:999px;padding:4px 12px;font-size:12px">Most popular</span></div><div style="margin-top:12px;font-size:48px;font-weight:800;letter-spacing:-.03em">$15</div><div style="color:#e3dcff;margin-top:4px">2,000 credits</div><a href="#open" class="btn" style="margin-top:28px;background:#fff;color:#2c1a8f">Choose Pro</a></div>
-<div class="card" style="display:flex;flex-direction:column"><div style="font-weight:700">Scale</div><div style="margin-top:12px;font-size:48px;font-weight:800;letter-spacing:-.03em">$50</div><div style="color:#4d4a72;margin-top:4px">10,000 credits</div><a href="#open" class="btn" style="margin-top:28px;background:#1b1740;color:#fff">Choose Scale</a></div>
-</div>
-<div class="card" style="margin-top:20px;text-align:left"><div style="font-weight:800;font-size:18px">What a credit buys</div><p style="margin:6px 0 0;color:#4d4a72;font-size:15px">Credits come off per agent turn, so simple asks cost little.</p><div class="grid3" style="margin-top:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px"><div style="background:#f4f1ff;border-radius:16px;padding:16px"><div style="font-weight:700">Summarize a PDF</div><div style="color:#4a2fd1;font-weight:800;margin-top:4px">[X] credits</div></div><div style="background:#f4f1ff;border-radius:16px;padding:16px"><div style="font-weight:700">Research a topic live</div><div style="color:#4a2fd1;font-weight:800;margin-top:4px">[X] credits</div></div><div style="background:#f4f1ff;border-radius:16px;padding:16px"><div style="font-weight:700">Run code and return a file</div><div style="color:#4a2fd1;font-weight:800;margin-top:4px">[X] credits</div></div></div></div></section>
+  <!-- CTA -->
+  <section class="block" id="open">
+    <div class="wrap">
+      <div class="cta-panel reveal">
+        <div class="cta-glow g1" aria-hidden="true"></div>
+        <div class="cta-glow g2" aria-hidden="true"></div>
+        <h2>Own your assistant. Self-host it or just text it.</h2>
+        <p>Milo AI is MIT licensed. Bring any OpenAI-compatible model, from OpenRouter to Anthropic and Gemini.</p>
+        <div class="cta-actions">
+          <a href="#top" class="btn btn-telegram">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l5.5 2L10 19l3-4 5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            Open in Telegram
+          </a>
+          <a href="#top" class="btn btn-outline-light">View on GitHub</a>
+        </div>
+        <p class="cta-note">MIT licensed · Bring your own OpenAI-compatible model</p>
+      </div>
+    </div>
+  </section>
+</main>
 
-<section id="open" style="max-width:1160px;margin:0 auto;padding:88px 24px 0">
-<div style="background:#1b1740;color:#fff;border-radius:32px;padding:56px 32px;text-align:center">
-<h2 style="margin:0;font-size:40px;letter-spacing:-.02em;line-height:1.1">Own your assistant. Self-host it or just text it.</h2>
-<p style="margin:16px auto 0;max-width:560px;color:#d9d3f7;line-height:1.6">Milo AI is MIT licensed. Bring any OpenAI-compatible model, from OpenRouter to Anthropic and Gemini.</p>
-<div style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-<a href="#top" class="btn" style="background:#229ed9;color:#04202e">Open in Telegram</a>
-<a href="#top" class="btn" style="background:transparent;border:1px solid #6f66b8;color:#fff">View on GitHub</a>
-</div>
-</div>
-<div style="padding:32px 0 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:14px;color:#55527a"><span>Milo AI · MIT License</span><span>Built with Convex, Trigger.dev, Daytona and Firecrawl</span></div>
-</section>
+<footer class="site-footer">
+  <div class="wrap footer-in">
+    <a href="#top" class="brand" aria-label="Milo AI — back to top">
+      <img src="logo.svg" alt="" width="36" height="36">Milo AI
+    </a>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="#features">Features</a>
+      <a href="#uses">Examples</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <span class="built">Milo AI · MIT License — Built with Convex, Trigger.dev, Daytona and Firecrawl</span>
+  </div>
+</footer>
 
-</div>
+<script>
+  (function () {
+    var header = document.getElementById('siteHeader');
+    var menuBtn = document.getElementById('menuBtn');
+
+    /* Header shadow on scroll */
+    var onScroll = function () { header.classList.toggle('scrolled', window.scrollY > 8); };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    /* Mobile menu */
+    menuBtn.addEventListener('click', function () {
+      var open = header.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    });
+    document.querySelectorAll('#mobileMenu a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        header.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+        menuBtn.setAttribute('aria-label', 'Open menu');
+      });
+    });
+
+    /* Reveal on scroll */
+    var revealEls = document.querySelectorAll('.reveal:not(.in)');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      revealEls.forEach(function (el) { io.observe(el); });
+    } else {
+      revealEls.forEach(function (el) { el.classList.add('in'); });
+    }
+
+    /* Scrollspy for desktop nav */
+    var spyLinks = document.querySelectorAll('[data-spy]');
+    if ('IntersectionObserver' in window && spyLinks.length) {
+      var spy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) {
+            spyLinks.forEach(function (l) {
+              l.classList.toggle('active', l.getAttribute('data-spy') === e.target.id);
+            });
+          }
+        });
+      }, { rootMargin: '-40% 0px -55% 0px' });
+      ['features', 'uses', 'how', 'pricing', 'open'].forEach(function (id) {
+        var s = document.getElementById(id);
+        if (s) spy.observe(s);
+      });
+    }
+  })();
+</script>
 </body>
 </html>
